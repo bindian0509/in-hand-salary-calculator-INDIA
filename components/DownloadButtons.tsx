@@ -9,7 +9,7 @@ type DownloadButtonsProps = {
 };
 
 const currency = (value: number) =>
-  value.toLocaleString("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+  `Rs ${value.toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
 
 export function DownloadButtons({ data }: DownloadButtonsProps) {
   const savePdf = () => {
