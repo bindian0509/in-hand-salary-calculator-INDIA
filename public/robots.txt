@@ -1,0 +1,9 @@
+# *
+User-agent: *
+Allow: /
+
+# Host
+Host: https://in-hand-salary-calculator-india.vercel.app
+
+# Sitemaps
+Sitemap: https://in-hand-salary-calculator-india.vercel.app/sitemap.xml

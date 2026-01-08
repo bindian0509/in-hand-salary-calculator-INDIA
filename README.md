@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# India In-Hand Salary Calculator (Old vs New Regime)
 
-## Getting Started
+Interactive, SEO-first salary calculator for India (FY 2024-25). Compare old vs new tax regimes, see monthly take-home with PF + professional tax assumptions, and export PDF/CSV.
 
-First, run the development server:
+## Stack
+- Next.js (App Router) + TypeScript
+- Tailwind CSS v4
+- jsPDF + autotable for PDF exports
+- next-sitemap for sitemap/robots generation
 
+## Quick start
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# open http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Calculation assumptions (simple mode)
+- Basic = 50% of annual CTC; HRA = 50% (metro) or 40% (non-metro) of basic; remainder = special allowance.
+- Standard deduction ₹50,000 included for both regimes.
+- PF: 12% employee + 12% employer on basic, capped to ₹15k wage for calculation; only employee PF reduces take-home.
+- Professional tax: ₹200/month (metro) and ₹150/month (non-metro) in this model.
+- Tax slabs: FY 2024-25 for both regimes, 4% cess, surcharge bands applied.
+- Optional “Other deductions” lets you add 80C/80D style amounts.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Download options
+- PDF: Summary with recommended regime, monthly/annual take-home, and deduction breakdown.
+- CSV: Side-by-side regime comparison for further analysis.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deploy (free tier friendly)
+- Vercel recommended:
+  ```bash
+  npm run build
+  vercel deploy  # or connect repo in Vercel dashboard
+  ```
+- Set `SITE_URL` env in Vercel (or your host) for accurate sitemap generation.
+- `npm run build` triggers `next-sitemap` to generate `sitemap.xml` and `robots.txt`.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Notes
+- This tool is an estimator, not tax advice. Actual liability depends on employer policies, perquisites, rent proofs, and evolving tax rules.

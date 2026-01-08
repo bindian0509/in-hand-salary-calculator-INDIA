@@ -1,65 +1,131 @@
-import Image from "next/image";
+"use client";
+
+import { BreakdownTable } from "@/components/BreakdownTable";
+import { DownloadButtons } from "@/components/DownloadButtons";
+import { FAQ } from "@/components/FAQ";
+import { ResultCards } from "@/components/ResultCards";
+import { SalaryForm } from "@/components/SalaryForm";
+import {
+  CalculationResult,
+  SalaryInput,
+  calculateTakeHome,
+} from "@/lib/calculator";
+import Link from "next/link";
+import { useMemo, useState } from "react";
+
+const defaultInput: SalaryInput = {
+  annualBase: 1_200_000,
+  cityType: "metro",
+  ageBand: "<60",
+  otherDeductions: 0,
+};
 
 export default function Home() {
+  const [input, setInput] = useState<SalaryInput>(defaultInput);
+  const [result, setResult] = useState<CalculationResult>(() => calculateTakeHome(defaultInput));
+
+  const formatMoney = (value: number) =>
+    value.toLocaleString("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
+  const formatPercent = (value: number) => `${value.toFixed(2)}%`;
+
+  const heroStats = useMemo(
+    () => [
+      {
+        label: "Monthly take-home",
+        value: formatMoney(
+          result.recommended === "new" ? result.newRegime.monthlyTakeHome : result.oldRegime.monthlyTakeHome,
+        ),
+      },
+      {
+        label: "Effective tax rate",
+        value: formatPercent(
+          result.recommended === "new"
+            ? result.newRegime.effectiveTaxRate
+            : result.oldRegime.effectiveTaxRate,
+        ),
+      },
+      {
+        label: "PF deducted",
+        value: `${formatMoney(Math.round(result.breakdown.pfEmployeeAnnual / 12))}/mo`,
+      },
+    ],
+    [result],
+  );
+
+  const handleCalculate = () => {
+    setResult(calculateTakeHome(input));
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <main className="relative min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-100 pb-12 text-neutral-900 dark:from-neutral-950 dark:via-neutral-900 dark:to-neutral-950 dark:text-neutral-50">
+      <div className="pointer-events-none absolute inset-x-0 top-[-120px] z-0 m-auto h-[380px] w-[520px] rounded-full bg-indigo-500/20 blur-[120px] dark:bg-indigo-500/15" />
+      <div className="relative z-10 mx-auto flex max-w-5xl flex-col gap-8 px-4 pt-12 sm:px-8">
+        <header className="flex flex-col gap-6 rounded-3xl border border-white/10 bg-white/80 p-8 shadow-2xl backdrop-blur dark:bg-white/5">
+          <div className="flex flex-wrap items-center justify-center gap-4 text-center">
+            <div>
+              <h1 className="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-4xl font-black leading-tight text-transparent sm:text-5xl md:text-6xl">
+                India in-hand salary calculator
+              </h1>
+              <h2 className="mt-3 text-xl font-semibold leading-tight text-neutral-900 dark:text-neutral-50 sm:text-2xl">
+                Compare old vs new regime and see your monthly take-home instantly.
+              </h2>
+            </div>
+          </div>
+          <p className="text-lg text-neutral-600 dark:text-neutral-300">
+            Built for FY 2024-25 slabs with standard deduction, PF, professional tax assumptions, and smart regime recommendation. Export a PDF or CSV to share with HR or your CA.
           </p>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href="/simulator"
+              className="inline-flex items-center gap-3 rounded-2xl bg-gradient-to-r from-sky-500 via-indigo-500 to-violet-500 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-200 transition hover:-translate-y-[1px] hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 dark:shadow-none dark:hover:shadow-indigo-900/40"
+            >
+              <span role="img" aria-label="chart">📈</span>
+              <span className="flex flex-col text-left leading-tight">
+                <span className="text-sm font-semibold">View CTC → monthly take-home chart</span>
+                <span className="text-[11px] font-medium text-white/85">New regime · slider from ₹12L to ₹2.5Cr</span>
+              </span>
+            </Link>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {heroStats.map((stat) => (
+              <div
+                key={stat.label}
+                className="rounded-2xl bg-neutral-50 px-4 py-3 text-sm font-semibold text-neutral-800 shadow-sm dark:bg-neutral-900/50 dark:text-neutral-100"
+              >
+                <p className="text-xs uppercase tracking-wide text-neutral-400">{stat.label}</p>
+                <p className="mt-1 text-lg">{stat.value}</p>
+              </div>
+            ))}
+          </div>
+        </header>
+
+        <SalaryForm values={input} onChange={setInput} onCalculate={handleCalculate} />
+
+        <ResultCards
+          oldResult={result.oldRegime}
+          newResult={result.newRegime}
+          recommended={result.recommended}
+          annualGross={result.breakdown.annualGross}
+        />
+
+        <BreakdownTable
+          oldResult={result.oldRegime}
+          newResult={result.newRegime}
+          breakdown={result.breakdown}
+        />
+
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-dashed border-indigo-200 bg-indigo-50/60 p-5 dark:border-indigo-900 dark:bg-indigo-950/40">
+          <div>
+            <h3 className="text-lg font-semibold text-neutral-900 dark:text-neutral-50">Download your report</h3>
+            <p className="text-sm text-neutral-600 dark:text-neutral-300">
+              Save as PDF for a formatted summary or CSV for further analysis.
+            </p>
+          </div>
+          <DownloadButtons data={result} />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+
+        <FAQ />
+      </div>
+    </main>
   );
 }
