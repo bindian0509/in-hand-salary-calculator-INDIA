@@ -12,7 +12,8 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const siteUrl = "https://in-hand-salary-calculator-india.vercel.app";
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://in-hand-salary-calculator-india.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -34,6 +35,10 @@ export const metadata: Metadata = {
     url: siteUrl,
     siteName: "India In-Hand Salary Calculator",
   },
+  robots: {
+    index: true,
+    follow: true,
+  },
   twitter: {
     card: "summary_large_image",
     title: "India In-Hand Salary Calculator | Old vs New Regime",
@@ -41,7 +46,7 @@ export const metadata: Metadata = {
       "Plan your salary take-home with PF, PT, and tax slabs for FY 2024-25.",
   },
   alternates: {
-    canonical: "/",
+    canonical: siteUrl,
   },
 };
 

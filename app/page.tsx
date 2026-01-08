@@ -125,6 +125,49 @@ export default function Home() {
         </div>
 
         <FAQ />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              mainEntity: [
+                {
+                  "@type": "Question",
+                  name: "Which salary components did you assume?",
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: "Basic is 50% of CTC, HRA is 50% (metro) or 40% (non-metro) of basic, and the balance is special allowance.",
+                  },
+                },
+                {
+                  "@type": "Question",
+                  name: "How do you treat PF and professional tax?",
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: "PF is 12% of basic capped to ₹15k wage for both employee and employer; only employee PF reduces in-hand. Professional tax is ₹200/month for metro and ₹150/month for non-metro in this model.",
+                  },
+                },
+                {
+                  "@type": "Question",
+                  name: "Which deductions are applied?",
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: "Includes ₹50,000 standard deduction and employee PF. You can add more under 'Other deductions' for 80C/80D investments.",
+                  },
+                },
+                {
+                  "@type": "Question",
+                  name: "Can I rely on this for filing?",
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: "Use this for estimation; actual liability can vary by perquisites, bonuses, rent proofs, exemptions, surcharge caps, and employer policy.",
+                  },
+                },
+              ],
+            }),
+          }}
+        />
       </div>
     </main>
   );
